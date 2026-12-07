@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { koreanRegionsMap, useLanguage } from "@/contexts/LanguageContext";
+import { translateMainRegion } from "@/lib/utils/region";
 
 // Korean regions organized by major cities and provinces
 const koreanRegions = [
@@ -372,20 +373,6 @@ const RegionPicker: React.FC<RegionPickerProps> = ({
 
     // If no pattern matched, return the original
     return subregion;
-  };
-
-  const translateMainRegion = (
-    regionName: string,
-    language: string
-  ): string => {
-    // Look up the region in the koreanRegionsMap
-    const regionData = koreanRegionsMap.get(regionName);
-    if (regionData && regionData.name[language as "en" | "ja" | "zh"]) {
-      return regionData.name[language as "en" | "ja" | "zh"];
-    }
-
-    // If the region isn't in the map, or there's no translation for this language
-    return regionName;
   };
 
   const getDisplayRegion = (region: string): string => {

@@ -32,6 +32,11 @@ yarn-error.*
 # local env files
 .env*.local
 .env*
+!.env.example
+
+# editor & logs
+.vscode/
+*.log
 
 # typescript
 *.tsbuildinfo

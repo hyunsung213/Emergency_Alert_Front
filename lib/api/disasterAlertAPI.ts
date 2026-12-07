@@ -39,7 +39,6 @@ export async function getDisasterAlerts(params: DisasterAlertParams) {
     pageNo = 1,
     returnType = "JSON",
     crtDt,
-    rgnNm,
   } = params;
 
   // Build query parameters object
@@ -51,7 +50,6 @@ export async function getDisasterAlerts(params: DisasterAlertParams) {
 
   // Add optional parameters only if they are provided
   if (crtDt) queryParams.crtDt = crtDt;
-  // if (rgnNm && rgnNm !== "전국") queryParams.rgnNm = rgnNm;
   queryParams.rgnNm = "전국";
 
   try {

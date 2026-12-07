@@ -1,15 +1,15 @@
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import DisasterInfo from "@/components/DisasterInfo";
 import SafetyInfo from "@/components/SafetyInfo";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Info() {
-  const { t, effectiveLanguage, language } = useLanguage();
+  const { t, language } = useLanguage();
   const [emergency, setEmergency] = useState<string>("earthquake");
   const [safety, setSafety] = useState<string>("gasSafety");
-  const [select, setSelect] = useState<Number>(0);
+  const [select, setSelect] = useState<number>(0);
 
   return (
     <View style={styles.container}>
@@ -35,7 +35,7 @@ export default function Info() {
           <View style={styles.pickerWrapper}>
             <Picker
               selectedValue={emergency}
-              onValueChange={(itemValue, itemIndex) => {
+              onValueChange={(itemValue) => {
                 setEmergency(itemValue);
                 setSelect(0);
               }}
@@ -71,7 +71,7 @@ export default function Info() {
           <View style={styles.pickerWrapper}>
             <Picker
               selectedValue={safety}
-              onValueChange={(itemValue, itemIndex) => {
+              onValueChange={(itemValue) => {
                 setSafety(itemValue);
                 setSelect(1);
               }}
@@ -148,13 +148,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f9f9f9",
     padding: 16,
-  },
-  header: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#333",
-    textAlign: "left",
-    marginBottom: 16,
   },
   rowPickerContainer: {
     flexDirection: "row",

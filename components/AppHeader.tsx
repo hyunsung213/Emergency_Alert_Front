@@ -11,34 +11,27 @@ import { router } from "expo-router";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StatusBar } from "expo-status-bar";
-import { Colors } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import LanguageSelector from "./ui/LanguageSelector";
-import EmergencyCall from "./EmergencyCall";
 
 interface AppHeaderProps {
   title?: string;
   showBackButton?: boolean;
   showLanguageSelector?: boolean;
-  showSettings?: boolean;
 }
 
 const AppHeader: React.FC<AppHeaderProps> = ({
   title,
   showBackButton = false,
   showLanguageSelector = true,
-  showSettings = true,
 }) => {
   const { t } = useLanguage();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? "light"];
 
   // Determine the header title
   const headerTitle = title || t("appTitle", "긴급 재난 알림");
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar style={colorScheme === "dark" ? "light" : "light"} />
+      <StatusBar style="light" />
       <View style={styles.container}>
         <View style={styles.leftContainer}>
           {showBackButton && (

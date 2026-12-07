@@ -1,4 +1,4 @@
-"use client";
+import { ErrorResponse } from "./type";
 
 class ApiError extends Error {
   public status: number;
@@ -9,14 +9,6 @@ class ApiError extends Error {
     this.name = "ApiError";
   }
 }
-
-import {
-  ApiResponseWithData,
-  ErrorResponse,
-  PaginatedResponse,
-  PaginationParams,
-  Response,
-} from "./type";
 
 type FetchOptions<TBody = unknown> = Omit<RequestInit, "headers" | "body"> & {
   headers?: Record<string, string>;
@@ -38,7 +30,7 @@ export class FetchClient {
     options: FetchOptions<TBody>
   ): Promise<TResponse> {
     const {
-      withAuth = false,
+      withAuth: _withAuth = false,
       contentType = "application/json",
       headers,
       body,
@@ -72,8 +64,6 @@ export class FetchClient {
       body: body ? JSON.stringify(body) : undefined,
       credentials: "include",
     });
-
-    console.log(response);
 
     if (!response.ok) {
       const errorData: ErrorResponse = await response.json();

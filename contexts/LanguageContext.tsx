@@ -1,8 +1,7 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
 import * as Localization from "expo-localization";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getPapagoTranslation, Language } from "@/lib/api/papagoAPI";
-import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
+import { Language } from "@/lib/api/papagoAPI";
 
 export interface LanguageContextType {
   language: Language;
@@ -1646,7 +1645,6 @@ export const LanguageContext = createContext<LanguageContextType>({
 
 // Storage key
 const LANGUAGE_STORAGE_KEY = "user_language_preference";
-const TRANSLATION_CACHE_KEY = "translation_cache";
 
 // Provider component
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -1654,10 +1652,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [language, setLanguageState] = useState<Language>("auto");
   const [isLoaded, setIsLoaded] = useState(false);
-  const [translationCache, setTranslationCache] = useState<
-    Record<string, { text: string; timestamp: number }>
-  >({});
-  const [isTranslating, setIsTranslating] = useState(false);
 
   // Initialize language from storage or device locale
   useEffect(() => {
@@ -1674,21 +1668,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
               ? (deviceLanguage as Language)
               : "ko"
           );
-        }
-
-        // Load translation cache
-        const cachedTranslations = await AsyncStorage.getItem(
-          TRANSLATION_CACHE_KEY
-        );
-        if (cachedTranslations) {
-          try {
-            const parsedCache = JSON.parse(cachedTranslations);
-            setTranslationCache(parsedCache);
-          } catch (e) {
-            console.error("Error parsing translation cache:", e);
-            // If cache is corrupted, start with an empty cache
-            setTranslationCache({});
-          }
         }
       } catch (error) {
         console.error("Failed to load language preference:", error);

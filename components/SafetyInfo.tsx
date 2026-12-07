@@ -1,65 +1,65 @@
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView } from "react-native";
 import InfoSection from "./InfoSection";
 import {
   gasSafetyData_ko,
   gasSafetyData_ch,
   gasSafetyData_en,
   gasSafetyData_jp,
-} from "@/data/safetyData.ts/gasSafetyData";
+} from "@/data/safetyData/gasSafetyData";
 import {
   heatingSafetyData_ko,
   heatingSafetyData_ch,
   heatingSafetyData_en,
   heatingSafetyData_jp,
-} from "@/data/safetyData.ts/heatingSafetyData";
+} from "@/data/safetyData/heatingSafetyData";
 import {
   waterOutageData_ko,
   waterOutageData_ch,
   waterOutageData_en,
   waterOutageData_jp,
-} from "@/data/safetyData.ts/waterOutageData";
+} from "@/data/safetyData/waterOutageData";
 import {
   waterPlaySafetyData_ko,
   waterPlaySafetyData_ch,
   waterPlaySafetyData_en,
   waterPlaySafetyData_jp,
-} from "@/data/safetyData.ts/waterPlaySafetyData";
+} from "@/data/safetyData/waterPlaySafetyData";
 import {
   mountainHikingData_ko,
   mountainHikingData_ch,
   mountainHikingData_en,
   mountainHikingData_jp,
-} from "@/data/safetyData.ts/mountainHikingData";
+} from "@/data/safetyData/mountainHikingData";
 import {
   platformSafetyData_ko,
   platformSafetyData_ch,
   platformSafetyData_en,
   platformSafetyData_jp,
-} from "@/data/safetyData.ts/platformSafetyData";
+} from "@/data/safetyData/platformSafetyData";
 import {
   foodPoisoningData_ko,
   foodPoisoningData_ch,
   foodPoisoningData_en,
   foodPoisoningData_jp,
-} from "@/data/safetyData.ts/foodPoisoningData";
+} from "@/data/safetyData/foodPoisoningData";
 import {
   foodSafetyData_ko,
   foodSafetyData_ch,
   foodSafetyData_en,
   foodSafetyData_jp,
-} from "@/data/safetyData.ts/foodSafetyData";
+} from "@/data/safetyData/foodSafetyData";
 import {
   bicycleSafetyData_ko,
   bicycleSafetyData_ch,
   bicycleSafetyData_en,
   bicycleSafetyData_jp,
-} from "@/data/safetyData.ts/bicycleSafetyData";
+} from "@/data/safetyData/bicycleSafetyData";
 import {
   electricalAccidentData_ko,
   electricalAccidentData_ch,
   electricalAccidentData_en,
   electricalAccidentData_jp,
-} from "@/data/safetyData.ts/electricalAccidentData";
+} from "@/data/safetyData/electricalAccidentData";
 
 export default function SafetyInfo({
   safety,
@@ -1061,56 +1061,3 @@ export default function SafetyInfo({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  text_picker: {
-    fontWeight: "bold",
-  },
-  color: {
-    marginTop: "-5%",
-    backgroundColor: "white",
-    height: "100%",
-    paddingTop: "10%",
-    alignItems: "center",
-  },
-  container: {
-    flex: 1,
-    backgroundColor: "#f9f9f9",
-    padding: 16,
-  },
-  pickerContainer: {
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    marginBottom: 16,
-    paddingHorizontal: 8,
-    elevation: 2, // Android shadow
-    shadowColor: "#000", // iOS shadow
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  picker: {
-    height: 52,
-    fontSize: 16,
-  },
-  infoContainer: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    padding: 16,
-    paddingBottom: 24, // 하단 간격 추가
-    elevation: 2, // Android shadow
-    shadowColor: "#000", // iOS shadow
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    marginBottom: 50,
-  },
-  header: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#333",
-    textAlign: "left",
-    marginBottom: 16,
-  },
-});

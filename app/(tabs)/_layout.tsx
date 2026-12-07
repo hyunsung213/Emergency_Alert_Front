@@ -1,12 +1,9 @@
 import { Tabs } from "expo-router";
 import React from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { HapticTab } from "@/components/HapticTab";
-import { IconSymbol } from "@/components/ui/IconSymbol";
 import TabBarBackground from "@/components/ui/TabBarBackground";
-import { Colors } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import AppHeader from "@/components/AppHeader";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -76,9 +73,5 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "white",
     marginTop: -50,
-  },
-  tabBar: {
-    borderTopWidth: 1,
-    borderTopColor: "#e0e0e0",
   },
 });

@@ -11,12 +11,14 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import {
   DisasterAlertItem,
-  getDisasterAlerts,
   getDisasterAlertsByRegion,
 } from "@/lib/api/disasterAlertAPI";
 import DisasterShortInfo from "./DisasterShortInfo";
 import * as Location from "expo-location";
-import { koreanRegionsMap, useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { formatYYYYMMDD } from "@/lib/utils/date";
+import { getDisasterIcon, getEmergencyColor } from "@/lib/utils/disasterUi";
+import { translateMainRegion } from "@/lib/utils/region";
 import { TranslatedText, TranslatedTextView } from "./ui/TranslatedText";
 
 interface DisasterMessageProps {
@@ -38,33 +40,11 @@ const DisasterMessage: React.FC<DisasterMessageProps> = ({
   const [loading, setLoading] = useState(true);
   const translateX = useRef(new Animated.Value(0)).current;
   const [modalVisible, setModalVisible] = useState(false); // 모달 상태
-  const intervalRef = useRef<NodeJS.Timeout | null>(null); // 슬라이드 타이머 참조
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const translateMainRegion = (
-    regionName: string,
-    language: string
-  ): string => {
-    // Look up the region in the koreanRegionsMap
-    const regionData = koreanRegionsMap.get(regionName);
-    if (regionData && regionData.name[language as "en" | "ja" | "zh"]) {
-      return regionData.name[language as "en" | "ja" | "zh"];
-    }
-
-    // If the region isn't in the map, or there's no translation for this language
-    return regionName;
-  };
 
   useEffect(() => {
     async function getCurrentLocation() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        setErrorMsg(
-          t(
-            "locationPermissionDenied",
-            "위치 권한에 대한 승인이 누락되었습니다."
-          )
-        );
         setLoading(false);
         return;
       }
@@ -94,27 +74,21 @@ const DisasterMessage: React.FC<DisasterMessageProps> = ({
           setRegionName(regionQuery);
         }
       } catch (error) {
-        setErrorMsg(
-          t("locationError", "위치를 불러오는 중 오류가 발생했습니다.")
-        );
+        console.error("Failed to determine location for message bar:", error);
       } finally {
         setLoading(false);
       }
     }
 
     getCurrentLocation();
-  }, [t]);
+  }, []);
 
   // Fetch recent disaster alerts
   useEffect(() => {
     async function fetchAlerts() {
       try {
         setLoading(true);
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, "0");
-        const day = String(today.getDate()).padStart(2, "0");
-        const todayStr = `${year}${month}${day}`;
+        const todayStr = formatYYYYMMDD();
 
         const data = await getDisasterAlertsByRegion(regionName, todayStr);
 
@@ -127,15 +101,8 @@ const DisasterMessage: React.FC<DisasterMessageProps> = ({
           const dayBeforeYesterday = new Date();
           dayBeforeYesterday.setDate(dayBeforeYesterday.getDate() - 2);
 
-          const formatDate = (date: Date) => {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, "0");
-            const day = String(date.getDate()).padStart(2, "0");
-            return `${year}${month}${day}`;
-          };
-
-          const yesterdayStr = formatDate(yesterday);
-          const dayBeforeYesterdayStr = formatDate(dayBeforeYesterday);
+          const yesterdayStr = formatYYYYMMDD(yesterday);
+          const dayBeforeYesterdayStr = formatYYYYMMDD(dayBeforeYesterday);
 
           const [fallbackDataYesterday, fallbackDataDayBeforeYesterday] =
             await Promise.all([
@@ -192,38 +159,6 @@ const DisasterMessage: React.FC<DisasterMessageProps> = ({
     return () => clearInterval(interval);
   }, [alerts.length, autoScrollInterval, translateX, modalVisible]);
 
-  // Get emergency color based on alert level
-  const getEmergencyColor = (level: string) => {
-    if (!level) return "#007AFF";
-
-    const emergencyLevel = level.toLowerCase();
-
-    if (emergencyLevel.includes("위급")) return "#FF3B30";
-    if (emergencyLevel.includes("긴급")) return "#FF9500";
-    if (emergencyLevel.includes("안전")) return "#34C759";
-
-    return "#007AFF"; // Default blue
-  };
-
-  // Get icon based on disaster type
-  const getDisasterIcon = (disasterType: string) => {
-    if (!disasterType) return "notifications-active";
-
-    const type = disasterType.toLowerCase();
-
-    if (type.includes("지진")) return "public";
-    if (type.includes("호우") || type.includes("홍수")) return "water";
-    if (type.includes("태풍")) return "cyclone";
-    if (type.includes("산불") || type.includes("화재"))
-      return "local-fire-department";
-    if (type.includes("폭염")) return "wb-sunny";
-    if (type.includes("한파")) return "ac-unit";
-    if (type.includes("코로나") || type.includes("감염")) return "coronavirus";
-    if (type.includes("안전") || type.includes("대피")) return "warning";
-
-    return "notifications-active"; // Default icon
-  };
-
   // Extract location from message
   const extractLocation = (regionText: string) => {
     if (!regionText) return "";
@@ -243,8 +178,6 @@ const DisasterMessage: React.FC<DisasterMessageProps> = ({
   }
 
   const currentAlert = alerts[currentIndex];
-  const currentAlertLocation = extractLocation(currentAlert.RCPTN_RGN_NM);
-  const currentAlertMessage = currentAlert.MSG_CN;
   const backgroundColor = getEmergencyColor(currentAlert.EMRG_STEP_NM);
   const iconName = getDisasterIcon(currentAlert.DST_SE_NM);
 
@@ -406,11 +339,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 16, // 제목과 내용 간격
   },
-  modalMessageText: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: "#333",
-  },
   modalLocationText: {
     fontWeight: "bold",
     color: "#34C759",
@@ -442,9 +370,6 @@ const styles = StyleSheet.create({
   modalMessageHeader: {
     flexDirection: "row",
     marginBottom: 8,
-  },
-  modalMessageContent: {
-    marginTop: 4,
   },
 });
 

@@ -11,7 +11,7 @@ export function useTranslation(
   originalText: string,
   options: UseTranslationOptions = {}
 ) {
-  const { autoTranslate = true, delayTranslation = 0 } = options;
+  const { autoTranslate = true } = options;
   const { effectiveLanguage } = useLanguage();
   const [translatedText, setTranslatedText] = useState<string>(originalText);
   const [isTranslating, setIsTranslating] = useState<boolean>(false);
@@ -40,7 +40,7 @@ export function useTranslation(
     } finally {
       setIsTranslating(false);
     }
-  }, [originalText, effectiveLanguage, delayTranslation]);
+  }, [originalText, effectiveLanguage]);
 
   // Translate automatically when the text or language changes
   useEffect(() => {

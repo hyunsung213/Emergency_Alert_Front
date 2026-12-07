@@ -6,10 +6,12 @@ import {
   View,
 } from "react-native";
 import * as Location from "expo-location";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getWeatherData, WeatherItem } from "@/lib/api/weatherAPI";
 import { MaterialIcons } from "@expo/vector-icons";
-import { koreanRegionsMap, useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { formatYYYYMMDD } from "@/lib/utils/date";
+import { translateMainRegion } from "@/lib/utils/region";
 
 // Convert GPS coordinates to grid coordinates for Korean weather API
 function convertToGrid(lat: number, lon: number) {
@@ -23,7 +25,6 @@ function convertToGrid(lat: number, lon: number) {
   const YO = 136; // Y origin
 
   const DEGRAD = Math.PI / 180.0;
-  const RADDEG = 180.0 / Math.PI;
 
   const re = RE / GRID;
   const slat1 = SLAT1 * DEGRAD;
@@ -53,15 +54,6 @@ function convertToGrid(lat: number, lon: number) {
   return { nx, ny };
 }
 
-// Format current date to YYYYMMDD
-function formatDate() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-  return `${year}${month}${day}`;
-}
-
 // Get base_time based on current hour
 function getBaseTime() {
   const now = new Date();
@@ -84,29 +76,6 @@ function getBaseTime() {
   return String(baseHour).padStart(2, "0") + "00";
 }
 
-function getWindDirection(uuu: number, vvv: number): string {
-  const directions = ["북", "북동", "동", "남동", "남", "남서", "서", "북서"];
-
-  // Calculate the wind direction angle in degrees
-  const angle = (Math.atan2(vvv, uuu) * 180) / Math.PI + 180;
-
-  // Convert angle to compass direction (0-7)
-  const compassIndex = Math.round(angle / 45) % 8;
-
-  return directions[compassIndex];
-}
-
-const translateMainRegion = (regionName: string, language: string): string => {
-  // Look up the region in the koreanRegionsMap
-  const regionData = koreanRegionsMap.get(regionName);
-  if (regionData && regionData.name[language as "en" | "ja" | "zh"]) {
-    return regionData.name[language as "en" | "ja" | "zh"];
-  }
-
-  // If the region isn't in the map, or there's no translation for this language
-  return regionName;
-};
-
 const WeatherScreen = () => {
   const { t, effectiveLanguage } = useLanguage();
   const [weatherData, setWeatherData] = useState<Record<string, string> | null>(
@@ -126,7 +95,7 @@ const WeatherScreen = () => {
       const { latitude, longitude } = location.coords;
       const grid = convertToGrid(latitude, longitude);
 
-      const base_date = formatDate();
+      const base_date = formatYYYYMMDD();
       const base_time = getBaseTime();
 
       const response = await getWeatherData({
@@ -325,12 +294,8 @@ const WeatherScreen = () => {
     tmx = "N/A", // 최고기온
     wsd = "0", // 풍속
     reh = "N/A", // 습도
-    vec = "0", // 풍향
-    uuu = "0", // 동서바람성분
-    vvv = "0", // 남북바람성분
     pcp = "0", // 강수량
     sno = "0", // 신적설
-    wav = "N/A", // 파고
   } = weatherData;
 
   // Enhanced category mappings
@@ -385,27 +350,9 @@ const WeatherScreen = () => {
     }
   };
 
-  // Get wind direction from vector angle or UUU/VVV if available
-  const getWindDirectionFromVec = (vecValue: string) => {
-    const vecNum = parseInt(vecValue);
-    const directions = [
-      t("north", "북"),
-      t("northEast", "북동"),
-      t("east", "동"),
-      t("southEast", "남동"),
-      t("south", "남"),
-      t("southWest", "남서"),
-      t("west", "서"),
-      t("northWest", "북서"),
-    ];
-    const index = Math.round(vecNum / 45) % 8;
-    return directions[index];
-  };
-
   // Function to get weather description
   const getWeatherDescription = () => {
     const ptyCode = parseInt(pty);
-    const skyCode = parseInt(sky);
     const popValue = parseInt(pop);
 
     if (ptyCode > 0) {
@@ -509,8 +456,6 @@ const WeatherScreen = () => {
     </View>
   );
 };
-
-// Keep your existing getWindDirection function
 
 const styles = StyleSheet.create({
   container: {
@@ -730,11 +675,6 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "right",
     fontWeight: "500",
-  },
-  text: {
-    fontSize: 18,
-    textAlign: "center",
-    marginBottom: 10,
   },
   locationContainer: {
     flexDirection: "row",

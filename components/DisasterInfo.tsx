@@ -1,4 +1,4 @@
-import { StyleSheet, View, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import InfoSection from "./InfoSection";
 import {
   earthquakeData_ko,
@@ -72,7 +72,6 @@ import {
   volcanoData_en,
   volcanoData_jp,
 } from "@/data/disasterData/volcanoData";
-import { useState } from "react";
 
 export default function DisasterInfo({
   emergency,
@@ -1397,53 +1396,3 @@ export default function DisasterInfo({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  text_picker: {
-    fontWeight: "bold",
-  },
-  color: {
-    marginTop: "-5%",
-    backgroundColor: "white",
-    height: "100%",
-    paddingTop: "10%",
-    alignItems: "center",
-  },
-  container: {
-    flex: 1,
-    backgroundColor: "#f9f9f9",
-  },
-  pickerContainer: {
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    marginBottom: 16,
-    paddingHorizontal: 8,
-    elevation: 2, // Android shadow
-    shadowColor: "#000", // iOS shadow
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  picker: {
-    height: 52,
-    fontSize: 16,
-  },
-  infoContainer: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    elevation: 2, // Android shadow
-    shadowColor: "#000", // iOS shadow
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    marginBottom: 50,
-  },
-  header: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#333",
-    textAlign: "left",
-    marginBottom: 16,
-  },
-});

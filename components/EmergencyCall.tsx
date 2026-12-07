@@ -3,9 +3,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   View,
-  Text,
   Linking,
-  Platform,
   Alert,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -93,12 +91,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
-  },
-  emergencyText: {
-    color: "#ff3b30",
-    fontSize: 14,
-    fontWeight: "bold",
-    marginTop: 4,
   },
 });
 

@@ -37,28 +37,6 @@ interface WeatherParams {
 }
 
 export async function getWeatherData(params: WeatherParams) {
-  const {
-    pageNo = 1,
-    numOfRows = 1000,
-    dataType = "JSON",
-    base_date,
-    base_time,
-    nx,
-    ny,
-  } = params;
-
-  const url = new URL(
-    "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst"
-  );
-
-  url.searchParams.append("pageNo", pageNo.toString());
-  url.searchParams.append("numOfRows", numOfRows.toString());
-  url.searchParams.append("dataType", dataType);
-  url.searchParams.append("base_date", base_date);
-  url.searchParams.append("base_time", base_time);
-  url.searchParams.append("nx", nx.toString());
-  url.searchParams.append("ny", ny.toString());
-
   const data = await apiClient.get<WeatherItem[]>("/weather", {
     params: {
       ...params,

@@ -23,12 +23,11 @@ interface TranslatedTextProps {
 const TranslatedText: React.FC<TranslatedTextProps> = ({
   text,
   style,
-  showToggle = false,
   initialMode = "translated",
   numberOfLines,
 }) => {
-  const { t, effectiveLanguage } = useLanguage();
-  const [showOriginal, setShowOriginal] = useState(initialMode === "original");
+  const { effectiveLanguage } = useLanguage();
+  const showOriginal = initialMode === "original";
   const { translatedText, isTranslating, error } = useTranslation(text);
 
   // If language is Korean or there's an error, just show the original text

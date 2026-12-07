@@ -1,5 +1,4 @@
 import { DisasterAlertItem } from "@/lib/api/disasterAlertAPI";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
 import DisasterInfo from "./DisasterInfo";
 
 export default function DisasterShortInfo({

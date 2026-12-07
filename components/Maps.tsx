@@ -1,14 +1,11 @@
 import {
   ActivityIndicator,
-  Button,
-  Image,
-  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import MapView, { Callout, Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import {
@@ -29,7 +26,6 @@ import {
 import { IEmergencyRoom } from "@/lib/api/interfaces/emergencyRoom";
 
 export default function Maps({ emergency }: { emergency: string }) {
-  const [key, setKey] = useState(0);
   const [earthquake, setEarthquake] = useState<IEarthquakeShelter[]>([]);
   const [heat, setHeat] = useState<IHeatShelter[]>([]);
   const [cold, setCold] = useState<IColdWaveShelter[]>([]);
@@ -54,9 +50,6 @@ export default function Maps({ emergency }: { emergency: string }) {
   const [selectedHospitalMarker, setSelectedHospitalMarker] =
     useState<IEmergencyRoom | null>();
 
-  const refreshMaps = () => {
-    setKey((key) => key + 1);
-  };
   // 현재 위치 가져오기
   useEffect(() => {
     async function getCurrentLocation() {
@@ -155,7 +148,6 @@ export default function Maps({ emergency }: { emergency: string }) {
         }}
         zoomEnabled={true}
         style={styles.map}
-        key={key}
       >
         {/* Emergency Rooms */}
         {hospital.length > 0 &&
@@ -389,24 +381,6 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  modalContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.5)", // 반투명 배경
-  },
-  modalContent: {
-    width: "90%", // 화면의 90% 너비
-    height: "80%", // 화면의 80% 높이
-    backgroundColor: "white",
-    borderRadius: 16, // 둥근 모서리
-    padding: 20, // 내부 간격
-    elevation: 5, // 그림자 효과
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-  },
   closeButton: {
     position: "absolute",
     top: 10,
@@ -422,13 +396,6 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 16,
     fontWeight: "bold",
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#333",
-    textAlign: "center",
-    marginBottom: 16, // 제목과 내용 간격
   },
   calloutContainer: {
     position: "absolute",

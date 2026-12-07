@@ -13,25 +13,13 @@
     },
     "android": {
       "package": "com.hyunsung213.myapp",
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "data": [
-            {
-              "scheme": "kakao2ea77a20ddb8644283a431e4b2f184df",
-              "host": "oauth"
-            }
-          ],
-          "category": ["BROWSABLE", "DEFAULT"]
-        }
-      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyDqaCvYOyS8ZqwL9Nje5WhZswpk8_NI8Z8"
+          "apiKey": ""
         }
       }
     },

@@ -1,24 +1,13 @@
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
-import * as Location from "expo-location";
-import { useCallback, useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useState } from "react";
 import Maps from "@/components/Maps";
-import Alert from "@/components/Alert";
 import { Picker } from "@react-native-picker/picker";
-import { SafeAreaView } from "react-native-safe-area-context";
 import DisasterMessage from "@/components/DisasterMessage";
-import Animated from "react-native-reanimated";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Home() {
   const [emergency, setEmergency] = useState<string>("earthquake");
-  const { t, effectiveLanguage, language } = useLanguage();
+  const { language } = useLanguage();
 
   return (
     <View style={styles.container}>
@@ -34,7 +23,7 @@ export default function Home() {
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={emergency}
-              onValueChange={(itemValue, itemIndex) => setEmergency(itemValue)}
+              onValueChange={(itemValue) => setEmergency(itemValue)}
               style={styles.picker}
             >
               <Picker.Item label="지진대피소" value="earthquake" />
@@ -53,7 +42,7 @@ export default function Home() {
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={emergency}
-              onValueChange={(itemValue, itemIndex) => setEmergency(itemValue)}
+              onValueChange={(itemValue) => setEmergency(itemValue)}
               style={styles.picker}
             >
               <Picker.Item label="Earthquake Shelter" value="earthquake" />
@@ -72,7 +61,7 @@ export default function Home() {
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={emergency}
-              onValueChange={(itemValue, itemIndex) => setEmergency(itemValue)}
+              onValueChange={(itemValue) => setEmergency(itemValue)}
               style={styles.picker}
             >
               <Picker.Item
@@ -100,7 +89,7 @@ export default function Home() {
           <View style={styles.pickerContainer}>
             <Picker
               selectedValue={emergency}
-              onValueChange={(itemValue, itemIndex) => setEmergency(itemValue)}
+              onValueChange={(itemValue) => setEmergency(itemValue)}
               style={styles.picker}
             >
               <Picker.Item label="地震避难所" value="earthquake" />
@@ -125,13 +114,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f9f9f9",
     padding: 16,
-  },
-  header: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#333",
-    textAlign: "left",
-    marginBottom: 16,
   },
   pickerContainer: {
     backgroundColor: "#ffffff",

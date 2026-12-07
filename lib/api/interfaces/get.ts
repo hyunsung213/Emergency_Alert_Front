@@ -4,7 +4,6 @@ import { IEmergencyRoom } from "./emergencyRoom";
 import {
   IColdWaveShelter,
   IDustShelter,
-  IEarthquakeOutdoorShelter,
   IEarthquakeShelter,
   IFloodShelter,
   IHeatShelter,
@@ -12,8 +11,8 @@ import {
 import { ListResponse } from "./type";
 
 export type Coordinate = {
-  lat: Number;
-  lon: Number;
+  lat: number;
+  lon: number;
 };
 
 export async function getEarthquakeShelter({ lat, lon }: Coordinate) {

@@ -1,4 +1,5 @@
 import DisasterAlert from "@/components/DisasterAlert";
-export default function Weather() {
+
+export default function Disaster() {
   return <DisasterAlert />;
 }

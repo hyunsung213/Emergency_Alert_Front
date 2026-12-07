@@ -5,14 +5,12 @@ import {
   Text,
   View,
   TouchableOpacity,
-  Switch,
 } from "react-native";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import { MaterialIcons } from "@expo/vector-icons";
 import {
   DisasterAlertItem,
-  getDisasterAlerts,
   getDisasterAlertsByRegion,
 } from "@/lib/api/disasterAlertAPI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -20,13 +18,12 @@ import {
   TranslatedTextView,
   TranslatedText,
 } from "@/components/ui/TranslatedText";
+import { formatYYYYMMDD } from "@/lib/utils/date";
+import { getDisasterIcon, getEmergencyColor } from "@/lib/utils/disasterUi";
 import RegionPicker from "./RegionPicker";
 
 const DisasterAlert = () => {
   const { t, effectiveLanguage } = useLanguage();
-  const [location, setLocation] = useState<Location.LocationObject | null>(
-    null
-  );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [disasterAlerts, setDisasterAlerts] = useState<DisasterAlertItem[]>([]);
@@ -52,8 +49,7 @@ const DisasterAlert = () => {
       }
 
       try {
-        let location_user = await Location.getCurrentPositionAsync({});
-        setLocation(location_user);
+        const location_user = await Location.getCurrentPositionAsync({});
 
         // Get region name from coordinates
         const geocode = await Location.reverseGeocodeAsync({
@@ -106,52 +102,9 @@ const DisasterAlert = () => {
       try {
         setLoading(true);
 
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, "0");
-        const day = String(today.getDate()).padStart(2, "0");
-        const todayStr = `${year}${month}${day}`;
+        const todayStr = formatYYYYMMDD();
+        const alerts = await getDisasterAlertsByRegion(regionName, todayStr);
 
-        // First try to get regional alerts
-        let alerts = await getDisasterAlertsByRegion(regionName, todayStr);
-
-        // // If no regional alerts, get recent nationwide alerts
-        // if (!alerts || alerts.length === 0) {
-        //   // Get recent dates in YYYYMMDD format (today and past 6 days)
-        //   const dates = [];
-        //   for (let i = 0; i < 7; i++) {
-        //     const date = new Date();
-        //     date.setDate(date.getDate() - i);
-        //     const year = date.getFullYear();
-        //     const month = String(date.getMonth() + 1).padStart(2, "0");
-        //     const day = String(date.getDate()).padStart(2, "0");
-        //     dates.push(`${year}${month}${day}`);
-        //   }
-
-        //   // Try to get alerts for each day, starting with today
-        //   for (const dateStr of dates) {
-        //     const dateAlerts = await getDisasterAlerts({
-        //       numOfRows: 10,
-        //       pageNo: 1,
-        //       crtDt: dateStr,
-        //     });
-
-        //     if (dateAlerts && dateAlerts.length > 0) {
-        //       alerts = dateAlerts;
-        //       break; // Stop searching once we find alerts
-        //     }
-        //   }
-
-        //   // If still no alerts, try without date filter but with larger result set
-        //   if (!alerts || alerts.length === 0) {
-        //     alerts = await getDisasterAlerts({
-        //       numOfRows: 30,
-        //       pageNo: 1,
-        //     });
-        //   }
-        // }
-
-        console.log(`Found ${alerts?.length || 0} disaster alerts`);
         setDisasterAlerts(alerts || []);
       } catch (error) {
         console.error("Failed to fetch disaster alerts:", error);
@@ -180,58 +133,6 @@ const DisasterAlert = () => {
     } catch (e) {
       return dateString; // Return original if parsing fails
     }
-  };
-
-  // Get appropriate icon based on disaster type
-  const getDisasterIcon = (disasterType: string) => {
-    if (!disasterType) return "notifications-active";
-
-    const type = disasterType.toLowerCase();
-
-    if (type.includes("지진") || type.includes("earthquake")) return "public";
-    if (
-      type.includes("호우") ||
-      type.includes("홍수") ||
-      type.includes("rain") ||
-      type.includes("flood")
-    )
-      return "water";
-    if (type.includes("태풍") || type.includes("typhoon")) return "cyclone";
-    if (type.includes("산불") || type.includes("화재") || type.includes("fire"))
-      return "local-fire-department";
-    if (type.includes("폭염") || type.includes("heat")) return "wb-sunny";
-    if (type.includes("한파") || type.includes("cold")) return "ac-unit";
-    if (
-      type.includes("코로나") ||
-      type.includes("감염") ||
-      type.includes("covid") ||
-      type.includes("infectious")
-    )
-      return "coronavirus";
-    if (
-      type.includes("안전") ||
-      type.includes("대피") ||
-      type.includes("safety")
-    )
-      return "warning";
-
-    return "notifications-active"; // Default icon
-  };
-
-  // Get color based on emergency level
-  const getEmergencyColor = (level: string) => {
-    if (!level) return "#007aff";
-
-    const emergencyLevel = level.toLowerCase();
-
-    if (emergencyLevel.includes("위급") || emergencyLevel.includes("emergency"))
-      return "#ff3b30";
-    if (emergencyLevel.includes("긴급") || emergencyLevel.includes("warning"))
-      return "#ff9500";
-    if (emergencyLevel.includes("안전") || emergencyLevel.includes("safety"))
-      return "#34c759";
-
-    return "#007aff"; // Default blue
   };
 
   // Render each disaster alert item
@@ -375,41 +276,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 8,
     alignSelf: "flex-start",
-  },
-  regionTitle: {
-    fontSize: 16,
-    color: "#666",
-    marginBottom: 8,
-    alignSelf: "flex-start",
-  },
-  toggleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    width: "100%",
-    paddingVertical: 8,
-    marginBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e6e6e6",
-  },
-  toggleLabel: {
-    fontSize: 16,
-    color: "#333",
-  },
-  translationLoadingBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 8,
-    width: "100%",
-    backgroundColor: "#f0f8ff",
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  translationLoadingText: {
-    marginLeft: 8,
-    fontSize: 14,
-    color: "#0066cc",
   },
   listContainer: {
     paddingBottom: 30,
